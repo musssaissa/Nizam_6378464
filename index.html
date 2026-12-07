@@ -102,6 +102,9 @@ nav button{font-size:11.5px}
 .sk-day{--s1:var(--hero1);--s2:var(--g2);--st:0}.sk-night{--s1:#050f1c;--s2:var(--hero1);--st:1}
 .pcell{cursor:default}.pcell.nx b{color:var(--g)}
 .zrw{display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px 0 6px}.zring{position:relative;width:84px;height:84px;border:0;background:none;padding:0;cursor:pointer}.zring svg{width:84px;height:84px}.zring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--ink)}.zcar{margin-top:6px}
+.rbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -14px;padding:10px 14px 6px}.rbar .rt{font-size:14px;flex:1;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rbar .rrow{display:flex;align-items:center;gap:8px}.rbar .ri{font-size:12px;color:var(--mute);text-align:center;margin-top:2px}
+#rbody{font-size:18px;line-height:1.75;padding-bottom:40px}#rbody p{margin:0 0 .9em;text-indent:1.2em}#rbody [data-k]{scroll-margin-top:84px}.rh{font-size:1.15em;margin:18px 0 4px;color:var(--g)}.rmeta{font-size:12px;color:var(--mute);margin-bottom:14px}
+.rvv{margin:0 0 1em;padding:6px 14px;border-left:3px solid var(--gold);font-style:italic;font-size:.95em}.rnn{font-size:.78em;color:var(--mute);margin:0 0 1em;padding-top:6px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -132,12 +135,13 @@ nav button{font-size:11.5px}
 <div class="tip">Чтобы добавить на экран «Домой»: в Safari нажмите «Поделиться» → «На экран Домой».<br>Данные хранятся на этом устройстве.<br><br>«Самые любимые дела перед Аллахом — постоянные, даже если малые».</div></details>
 </div>
 
-<div id="pg1" style="display:none"><div class="row" style="margin-top:16px"><button class="chip on" id="k1" style="width:auto">📖 Практики</button><button class="chip" id="k2" style="width:auto">📊 Прогресс</button></div>
+<div id="pg1" style="display:none"><div class="row" style="margin-top:16px"><button class="chip on" id="k1" style="width:auto">📖 Практики</button><button class="chip" id="k2" style="width:auto">📊 Прогресс</button><button class="chip" id="k3" style="width:auto">📚 Чтение</button></div>
 <div id="kp"><h2>Мои практики</h2><div id="vecs"></div><button class="add" id="addb">＋ Добавить направление</button></div>
-<div id="pg3" style="display:none"></div></div>
+<div id="pg3" style="display:none"></div><div id="kr" style="display:none"></div></div>
 <div id="pg4" style="display:none"></div>
 <div id="pg2" style="display:none"></div>
 <div id="pg5" style="display:none"></div>
+<div id="pg7" style="display:none"><div class="rbar" id="rbar"></div><div id="rbody"></div></div>
 <div id="fest" class="fest"></div>
 <nav><button id="n0" class="on"><b>🕌</b>Аль Байт</button><button id="n1"><b>📖</b>Знания</button><button id="n4"><b>✅</b>Дела</button><button id="n2"><b>📿</b>Зикры</button><button id="n5"><b>✨</b>Имена</button></nav>
 <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
@@ -190,7 +194,7 @@ function render(){
     const dots=[6,5,4,3,2,1,0].map(i=>{const d=ago(i);const x=v.p==='d'?cnt(v,d):(L(v.id)[dk(d)]||0);return `<i class="${v.p==='d'?(x>=v.g?'f':x>0?'p':!sch(v,d)?'o':''):(x>0?'f':'')}"></i>`}).join('');
     return `<div class="card ${ok?'done':''}"><div class="vh"><div class="em">${esc(v.e)}</div><div class="vt"><b>${esc(v.n)}</b><small>${off&&!c?'сегодня отдых 🌿':v.p==='d'?'сегодня':'на этой неделе'}${ok?' · выполнено ✓':''}</small></div>
     <div class="ctr"><button class="btn s" data-m="${v.id}">−</button><span class="n">${c}/${v.g}</span><button class="btn" data-p="${v.id}">+</button></div></div>
-    ${tb}<div class="meta">${ex.map(x=>`<span>${x}</span>`).join('')}<span class="dots">${dots}</span><button class="lnk" style="padding:0" data-e="${v.id}">изменить</button></div></div>`}).join('')||'<div class="tip">Нет направлений. Добавьте первое.</div>';
+    ${tb}<div class="meta">${ex.map(x=>`<span>${x}</span>`).join('')}<span class="dots">${dots}</span>${v.bk&&(S.bks||[]).some(b=>b.id===v.bk)?`<button class="lnk" style="padding:0" data-rd="${v.bk}">📖 Читать</button>`:''}<button class="lnk" style="padding:0" data-e="${v.id}">изменить</button></div></div>`}).join('')||'<div class="tip">Нет направлений. Добавьте первое.</div>';
   const p=m?Math.round(sum/m*100):0;
   $('#tb').textContent=S.tas[today()]||0;hx();
 }
@@ -199,7 +203,7 @@ $('#vecs').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const t=today();
   if(b.dataset.p){const l=L(b.dataset.p);l[t]=(l[t]||0)+1;if(navigator.vibrate)navigator.vibrate(10)}
   else if(b.dataset.m){const l=L(b.dataset.m);l[t]=Math.max(0,(l[t]||0)-1)}
-  else if(b.dataset.e){edit(b.dataset.e);return}
+  else if(b.dataset.e){edit(b.dataset.e);return}else if(b.dataset.rd){openBook(b.dataset.rd);return}
   save();render();
 });
 
@@ -210,6 +214,7 @@ function edit(id){
   <div class="row"><div><label>Цель</label><input id="fg" type="number" min="1" inputmode="numeric" value="${v.g}"></div><div><label>Единица</label><input id="fu" value="${esc(v.u)}"></div></div>
   <label>Период</label><select id="fp"><option value="d" ${v.p==='d'?'selected':''}>В день</option><option value="w" ${v.p==='w'?'selected':''}>В неделю</option></select>
   <label>Источник (книга, курс, сайт)</label><input id="fsrc" value="${esc(v.src||'')}" placeholder="Например, «Ас-сира ан-набавийя»">
+  <label>Связать с книгой для чтения в приложении</label><select id="fbk"><option value="">Нет</option>${(S.bks||[]).map(b=>`<option value="${b.id}" ${v.bk===b.id?'selected':''}>${esc(b.title)}</option>`).join('')}</select>
   <label>Дни занятий (ничего не выбрано — каждый день)</label><div class="chips" id="fdays">${DN.map((d,i)=>`<button type="button" class="chip ${(v.days||[]).includes(i)?'on':''}" data-d="${i}">${d}</button>`).join('')}</div>
   <div class="row"><div><label>Всего материала (0 — без)</label><input id="ft" type="number" min="0" inputmode="numeric" value="${v.t||0}"></div><div><label>Срок (необязательно)</label><input id="fd" type="date" value="${v.dl||''}"></div></div>
   <div class="acts">${v._new?'':'<button class="dl" id="fx">Удалить</button>'}<button class="cn" id="fc">Отмена</button><button class="ok" id="fs">Сохранить</button></div>`;
@@ -218,7 +223,7 @@ function edit(id){
   if($('#fx'))$('#fx').onclick=()=>{if($('#fx').dataset.s){S.v=S.v.filter(x=>x.id!==id);save();render();$('#sheet').classList.remove('on')}else{$('#fx').dataset.s=1;$('#fx').textContent='Точно?'}};
   $('#fs').onclick=()=>{
     const n=$('#fn').value.trim();if(!n){$('#fn').focus();return}
-    Object.assign(v,{src:$('#fsrc').value.trim(),days:[...document.querySelectorAll('#fdays .on')].map(b=>+b.dataset.d),e:$('#fe').value.trim()||'⭐',n,g:Math.max(1,+$('#fg').value||1),u:$('#fu').value.trim()||'ед.',p:$('#fp').value,t:Math.max(0,+$('#ft').value||0),dl:$('#fd').value});
+    Object.assign(v,{bk:$('#fbk').value,src:$('#fsrc').value.trim(),days:[...document.querySelectorAll('#fdays .on')].map(b=>+b.dataset.d),e:$('#fe').value.trim()||'⭐',n,g:Math.max(1,+$('#fg').value||1),u:$('#fu').value.trim()||'ед.',p:$('#fp').value,t:Math.max(0,+$('#ft').value||0),dl:$('#fd').value});
     if(v._new){delete v._new;S.v.push(v)}
     save();render();$('#sheet').classList.remove('on');
   };
@@ -333,10 +338,10 @@ $('#hp').onclick=()=>{S.ho=(S.ho||0)+1;save();head()};
 
 /* Страницы */
 let kseg=1;
-function ksw(n){kseg=n;$('#kp').style.display=n==1?'':'none';$('#pg3').style.display=n==2?'':'none';$('#k1').classList.toggle('on',n==1);$('#k2').classList.toggle('on',n==2);if(n==2)sr()}
-function page(n){[0,1,2,4,5].forEach(i=>{$('#pg'+i).style.display=n==i?'':'none';$('#n'+i).classList.toggle('on',n==i)});if(n==1)ksw(kseg);if(n==4)tdr();if(n==5)nmr();scrollTo(0,0)}
+function ksw(n){kseg=n;$('#kp').style.display=n==1?'':'none';$('#pg3').style.display=n==2?'':'none';$('#kr').style.display=n==3?'':'none';[1,2,3].forEach(i=>$('#k'+i).classList.toggle('on',n==i));if(n==2)sr();if(n==3)krr()}
+function page(n){[0,1,2,4,5,7].forEach(i=>{$('#pg'+i).style.display=n==i?'':'none';const nb=$('#n'+i);if(nb)nb.classList.toggle('on',n==i)});if(n==1)ksw(kseg);if(n==4)tdr();if(n==5)nmr();scrollTo(0,0)}
 [0,1,2,4,5].forEach(i=>$('#n'+i).onclick=()=>page(i));
-$('#k1').onclick=()=>ksw(1);$('#k2').onclick=()=>ksw(2);
+$('#k1').onclick=()=>ksw(1);$('#k2').onclick=()=>ksw(2);$('#k3').onclick=()=>ksw(3);
 $('#adjt').onclick=()=>{const h=$('#hadj');h.style.display=h.style.display==='none'?'flex':'none'};
 function cdots(){const c=$('#car'),n=[...c.querySelectorAll('.slide')].filter(x=>x.style.display!=='none').length,i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth-18));$('#cd').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}
 $('#car').addEventListener('scroll',cdots,{passive:true});
@@ -704,6 +709,43 @@ function shsheet(k){const o=shItem(k);if(!o)return;
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});m('');return}catch(e){if(e&&e.name==='AbortError'){m('');return}}}
   if(await saveBlob(f.name,b))m('Картинка готова ✓');else m('Не удалось сохранить картинку — отправьте текстом.')}catch(e){m('Не удалось создать картинку')}}}
 $('#car').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(b)shsheet(b.dataset.sh)});
+
+/* Чтение книг */
+S.bks=S.bks||[];S.rd=S.rd||{};let BK=null,cs=0,rtm=0;
+const bdb=()=>new Promise((res,rej)=>{const r=indexedDB.open('nur_books',1);r.onupgradeneeded=()=>r.result.createObjectStore('b',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function bPut(o){const d=await bdb();return new Promise((res,rej)=>{const t=d.transaction('b','readwrite');t.objectStore('b').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function bGet(id){const d=await bdb();return new Promise((res,rej)=>{const q=d.transaction('b').objectStore('b').get(id);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function bDel(id){const d=await bdb();return new Promise((res,rej)=>{const t=d.transaction('b','readwrite');t.objectStore('b').delete(id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function krr(msg){$('#kr').innerHTML='<h2>Чтение</h2>'+(msg?`<div class="tip" style="margin:0 0 8px">${esc(msg)}</div>`:'')+(S.bks.map(b=>{const R=S.rd[b.id]||{},v=S.v.find(x=>x.bk===b.id);return `<div class="card"><b>${esc(b.title)}</b><div style="color:var(--mute);font-size:13px;margin-top:2px">${esc(b.author||'')}</div><div class="pb"><i style="width:${Math.min(100,(R.mx||0)/b.pages*100)}%"></i></div><div class="meta"><span>стр. ${R.mx||0} из ${b.pages}</span>${v?`<span>вектор: ${esc(v.n)}</span>`:''}</div><div class="row" style="margin-top:10px"><button class="chip on" data-ob="${b.id}" style="width:auto">${R.mx?'📖 Продолжить':'📖 Открыть'}</button><button class="chip" data-bd="${b.id}" style="width:auto">Удалить</button></div></div>`}).join('')||'<div class="tip">Книг пока нет. Нажмите «Импортировать книгу» и выберите файл книги (JSON).</div>')+'<button class="add" id="bimp">📥 Импортировать книгу</button><div class="tip">Книга хранится только на этом устройстве. Место чтения и закладки попадают в резервную копию, сам текст нет: его можно импортировать заново.</div>'}
+$('#kr').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='bimp')return bimp();
+ if(b.dataset.ob)return openBook(b.dataset.ob);
+ if(b.dataset.bd){if(!b.dataset.s){b.dataset.s=1;b.textContent='Точно?';return}await bDel(b.dataset.bd);S.bks=S.bks.filter(x=>x.id!==b.dataset.bd);delete S.rd[b.dataset.bd];S.v.forEach(v=>{if(v.bk===b.dataset.bd)v.bk=''});save();krr();render()}};
+function bimp(){$('#sh').innerHTML=`<h3>Импорт книги</h3><div class="tip" style="margin:0 0 6px">Выберите файл книги в формате JSON (его подготовил Claude из вашего PDF).</div><input id="bfl" type="file" accept=".json,application/json"><div class="tip" id="bmm" style="margin:8px 0"></div><div class="acts"><button class="cn" id="bcx">Закрыть</button><button class="ok" id="bok">Импортировать</button></div>`;
+ $('#sheet').classList.add('on');const m=t=>$('#bmm').textContent=t;$('#bcx').onclick=()=>$('#sheet').classList.remove('on');
+ $('#bok').onclick=async()=>{const f=$('#bfl').files[0];if(!f)return m('Выберите файл.');m('Читаю файл…');
+  try{const o=JSON.parse(await f.text());if(!o.id||!Array.isArray(o.sections))return m('Это не файл книги.');await bPut(o);
+   S.bks=S.bks.filter(x=>x.id!==o.id);S.bks.push({id:o.id,title:o.title,author:o.author,pages:o.pages});
+   const v=S.v.find(x=>!x.bk&&/сира/i.test(x.n));if(v)v.bk=o.id;save();krr('Книга добавлена'+(v?' и связана с направлением «'+v.n+'»':''));render();$('#sheet').classList.remove('on')}catch(e){m('Не удалось импортировать: '+(e&&e.message||'ошибка'))}}}
+async function openBook(id){try{BK=await bGet(id)}catch(e){BK=null}if(!BK){page(1);ksw(3);krr('Текст книги не найден на этом устройстве. Импортируйте файл заново.');return}
+ const R=S.rd[id]||(S.rd[id]={s:0,pi:0,mx:0});page(7);$('#rbody').style.fontSize=(S.rf||18)+'px';
+ $('#rbar').innerHTML=`<div class="rrow"><button class="lnk" id="rb">‹ Назад</button><b class="rt">${esc(BK.title)}</b><button class="lnk" id="rt1">☰</button><button class="lnk" id="rt2">Aa</button></div><div class="ri" id="rinfo"></div>`;
+ rsec(Math.min(R.s||0,BK.sections.length-1),R.pi||0)}
+function rsec(i,pi){cs=i;const s=BK.sections[i];
+ $('#rbody').innerHTML=`<h2 class="rh">${esc(s.t)}</h2><div class="rmeta">Глава ${i+1} из ${BK.sections.length} · стр. ${s.a}</div>`+s.p.map((t,k)=>t.startsWith('#v ')?`<div class="rvv" data-k="${k}" data-g="${s.g[k]}">${esc(t.slice(3)).replace(/\n/g,'<br>')}</div>`:t.startsWith('#n ')?`<div class="rnn" data-k="${k}" data-g="${s.g[k]}">${esc(t.slice(3))}</div>`:`<p data-k="${k}" data-g="${s.g[k]}">${esc(t)}</p>`).join('')+(i<BK.sections.length-1?`<button class="add" id="rnx" style="margin:24px 0 10px">Следующая глава: ${esc(BK.sections[i+1].t)} ›</button>`:'<div class="tip">Конец книги.</div>');
+ const el=pi?$('#rbody [data-k="'+pi+'"]'):null;if(el)el.scrollIntoView();else scrollTo(0,0);rinfo()}
+function rinfo(){if(!BK)return;const R=S.rd[BK.id]||{},v=S.v.find(x=>x.bk===BK.id);$('#rinfo').textContent=`Стр. ${R.mx||BK.sections[cs].a} из ${BK.pages}`+(v?` · сегодня ${cnt(v,new Date())}/${v.g} ${v.u}`:'')}
+function rtrack(){if(!BK||$('#pg7').style.display==='none')return;const els=[...document.querySelectorAll('#rbody [data-k]')];let cur=els.find(e=>e.getBoundingClientRect().bottom>110)||els[els.length-1];if(!cur)return;
+ const pg=+cur.dataset.g,R=S.rd[BK.id]=S.rd[BK.id]||{};R.s=cs;R.pi=+cur.dataset.k;const mx=R.mx||0;
+ if(pg>mx){if(mx&&pg-mx<=2){const v=S.v.find(x=>x.bk===BK.id);if(v){const l=L(v.id),t=today();l[t]=(l[t]||0)+(pg-mx)}}R.mx=pg}
+ save();rinfo()}
+addEventListener('scroll',()=>{if(BK){clearTimeout(rtm);rtm=setTimeout(rtrack,350)}},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&BK)rtrack()});
+$('#pg7').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='rb'){rtrack();BK=null;page(1);ksw(3);krr();render()}
+ else if(b.id==='rnx'){rsec(cs+1,0)}
+ else if(b.id==='rt1'){$('#sh').innerHTML=`<h3>Оглавление</h3>${BK.sections.map((x,i)=>`<button class="lnk" data-sj="${i}" style="display:block;width:100%;text-align:left;padding:9px 4px;${i===cs?'font-weight:700;color:var(--gold)':'color:var(--ink)'}">${i+1}. ${esc(x.t)} <span style="color:var(--mute);font-weight:400">· ${x.a}</span></button>`).join('')}<div class="acts"><button class="cn" id="tcx">Закрыть</button></div>`;$('#sheet').classList.add('on');$('#tcx').onclick=()=>$('#sheet').classList.remove('on');$('#sh').onclick=ev=>{const j=ev.target.closest('[data-sj]');if(j){$('#sheet').classList.remove('on');rsec(+j.dataset.sj,0)}}}
+ else if(b.id==='rt2'){$('#sh').innerHTML=`<h3>Размер текста</h3><div class="ctr" style="justify-content:center;margin:16px 0"><button class="btn s" id="fm">A−</button><span class="n" id="fv">${S.rf||18}</span><button class="btn" id="fp2">A+</button></div><div class="acts"><button class="ok" id="fdn">Готово</button></div>`;$('#sheet').classList.add('on');const ap=d=>{S.rf=Math.min(30,Math.max(14,(S.rf||18)+d));$('#fv').textContent=S.rf;$('#rbody').style.fontSize=S.rf+'px';save()};$('#fm').onclick=()=>ap(-1);$('#fp2').onclick=()=>ap(1);$('#fdn').onclick=()=>$('#sheet').classList.remove('on')}};
 
 applyTheme();
 head();render();q();zr();tdr();nmr();maybeFest();
