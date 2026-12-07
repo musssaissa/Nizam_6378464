@@ -101,6 +101,7 @@ nav button{font-size:11.5px}
 .hero>.tbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;background:rgba(255,255,255,.14);border:0;color:#f3ead0;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}
 .sk-day{--s1:var(--hero1);--s2:var(--g2);--st:0}.sk-night{--s1:#050f1c;--s2:var(--hero1);--st:1}
 .pcell{cursor:default}.pcell.nx b{color:var(--g)}
+.zrw{display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px 0 6px}.zring{position:relative;width:84px;height:84px;border:0;background:none;padding:0;cursor:pointer}.zring svg{width:84px;height:84px}.zring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:var(--ink)}.zcar{margin-top:6px}
 </style>
 </head>
 <body>
@@ -346,24 +347,28 @@ let cf=null;
 const inF=(z,id)=>id==='-'?!S.f.some(f=>f.id===z.f):z.f===id;
 const zc=id=>S.z.filter(z=>inF(z,id)).length;
 function fcard(id,e,n){return `<div class="card" data-f="${id}" style="cursor:pointer"><div class="vh"><div class="em">${esc(e||'📁')}</div><div class="vt"><b>${esc(n)}</b><small>${zc(id)} зап.</small></div><span style="color:var(--mute);font-size:22px">›</span></div></div>`}
+let zi=0;
+function zring(z){const n=((S.zc||{})[today()]||{})[z.id]||0,rc=z.rc,r=34,c=2*Math.PI*r,o=c*(1-Math.min(1,n/rc)),dn=n>=rc;
+ return `<div class="zrw"><button class="zring" data-zr="${z.id}"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="${dn?'var(--gold)':'var(--g)'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><span>${dn?'✓':n+'/'+rc}</span></button>${n?`<button class="lnk" data-zrs="${z.id}">↺ сначала</button>`:'<small style="color:var(--mute)">нажимайте на кольцо</small>'}</div>`}
+function zdots(){const c=$('#zcar');if(!c)return;const n=c.querySelectorAll('.slide').length,i=Math.round(c.scrollLeft/Math.max(1,c.clientWidth-18));zi=i;$('#zcd').innerHTML=Array.from({length:n},(_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}
 function zr(){const p=$('#pg2');
  if(cf===null){p.innerHTML='<h2>Зикры и дуа</h2>'+S.f.map(f=>fcard(f.id,f.e,f.n)).join('')+(zc('-')?fcard('-','📂','Без папки'):'')+'<button class="add" id="fa">＋ Новая папка</button>';return}
  const f=S.f.find(x=>x.id===cf)||{n:'Без папки',e:'📂'},it=S.z.filter(z=>inF(z,cf));
  p.innerHTML=`<h2><button class="lnk" id="fb" style="padding:0">‹ Папки</button></h2><div class="vh" style="margin:0 4px 12px"><div class="em">${esc(f.e||'📁')}</div><div class="vt"><b style="font-size:19px">${esc(f.n)}</b></div>${cf==='-'?'':'<button class="lnk" id="fe2">изменить</button>'}</div>`
- +it.map(z=>`<div class="card quote"><b>${esc(z.t)}</b>${z.a?`<div class="ar">${esc(z.a)}</div>`:''}${z.r?`<p>${esc(z.r)}</p>`:''}${z.s?`<small>${esc(z.s)}</small><br>`:''}<button class="lnk" data-z="${z.id}">изменить</button></div>`).join('')
- +(it.length?'':'<div class="tip">В этой папке пока пусто.</div>')+'<button class="add" id="za">＋ Добавить зикр или дуа</button>'}
+ +(it.length?`<div class="car zcar" id="zcar">${it.map((z,i)=>`<div class="slide" data-l="${i+1} из ${it.length}"><div class="card quote"><b>${esc(z.t)}</b>${z.a?`<div class="ar">${esc(z.a)}</div>`:''}${z.r?`<p>${esc(z.r)}</p>`:''}${z.s?`<small>${esc(z.s)}</small><br>`:''}${z.rc>0?zring(z):''}<button class="lnk" data-z="${z.id}">изменить</button></div></div>`).join('')}</div><div class="cdots" id="zcd"></div>`:'<div class="tip">В этой папке пока пусто.</div>')+'<button class="add" id="za" style="margin-top:14px">＋ Добавить зикр или дуа</button>';
+ const zc2=$('#zcar');if(zc2){zc2.scrollLeft=zi*Math.max(1,zc2.clientWidth-18);zc2.addEventListener('scroll',zdots,{passive:true});zdots()}}
 $('#pg2').onclick=e=>{const b=e.target.closest('button,[data-f]');if(!b)return;
- if(b.dataset.f){cf=b.dataset.f;zr();scrollTo(0,0)}else if(b.id==='fb'){cf=null;zr()}else if(b.id==='fa')fed('');else if(b.id==='fe2')fed(cf);else if(b.id==='za')zed('');else if(b.dataset.z)zed(b.dataset.z)};
+ if(b.dataset.zr||b.dataset.zrs){const z=S.z.find(x=>x.id===(b.dataset.zr||b.dataset.zrs)),t=today();S.zc=S.zc||{};Object.keys(S.zc).forEach(k=>{if(k!==t)delete S.zc[k]});S.zc[t]=S.zc[t]||{};S.zc[t][z.id]=b.dataset.zr?Math.min(z.rc,(S.zc[t][z.id]||0)+1):0;if(navigator.vibrate)navigator.vibrate(8);save();b.closest('.zrw').outerHTML=zring(z)}else if(b.dataset.f){cf=b.dataset.f;zi=0;zr();scrollTo(0,0)}else if(b.id==='fb'){cf=null;zr()}else if(b.id==='fa')fed('');else if(b.id==='fe2')fed(cf);else if(b.id==='za')zed('');else if(b.dataset.z)zed(b.dataset.z)};
 function fed(id){const f=S.f.find(x=>x.id===id)||{id:'f'+Date.now(),e:'📁',n:'',_n:1};
  $('#sh').innerHTML=`<h3>${f._n?'Новая папка':'Папка'}</h3><div class="row" style="flex:none"><div style="flex:0 0 80px"><label>Иконка</label><input id="fie" value="${esc(f.e)}"></div><div><label>Название</label><input id="fin" value="${esc(f.n)}"></div></div><div class="acts">${f._n?'':'<button class="dl" id="fix">Удалить</button>'}<button class="cn" id="fic">Отмена</button><button class="ok" id="fis">Сохранить</button></div>`;
  $('#sheet').classList.add('on');$('#fic').onclick=()=>$('#sheet').classList.remove('on');
  if($('#fix'))$('#fix').onclick=()=>{if($('#fix').dataset.s){S.f=S.f.filter(x=>x.id!==id);cf=null;save();zr();$('#sheet').classList.remove('on')}else{$('#fix').dataset.s=1;$('#fix').textContent='Записи уйдут в «Без папки». Точно?'}};
  $('#fis').onclick=()=>{const n=$('#fin').value.trim();if(!n){$('#fin').focus();return}Object.assign(f,{n,e:$('#fie').value.trim()||'📁'});if(f._n){delete f._n;S.f.push(f)}save();zr();$('#sheet').classList.remove('on')}}
 function zed(id){const z=S.z.find(x=>x.id===id)||{id:'z'+Date.now(),t:'',a:'',r:'',s:'',f:cf&&cf!=='-'?cf:'',_n:1};
- $('#sh').innerHTML=`<h3>${z._n?'Новый зикр / дуа':'Редактировать'}</h3><label>Название</label><input id="zt" value="${esc(z.t)}"><label>Папка</label><select id="zf">${S.f.map(f=>`<option value="${f.id}" ${z.f===f.id?'selected':''}>${esc(f.e)} ${esc(f.n)}</option>`).join('')}<option value="" ${S.f.some(f=>f.id===z.f)?'':'selected'}>Без папки</option></select><label>Арабский текст</label><textarea id="za2" class="ar">${esc(z.a)}</textarea><label>Перевод / заметка</label><textarea id="zr">${esc(z.r)}</textarea><label>Источник, когда читать</label><input id="zs" value="${esc(z.s)}"><div class="acts">${z._n?'':'<button class="dl" id="zx">Удалить</button>'}<button class="cn" id="zc">Отмена</button><button class="ok" id="zk">Сохранить</button></div>`;
+ $('#sh').innerHTML=`<h3>${z._n?'Новый зикр / дуа':'Редактировать'}</h3><label>Название</label><input id="zt" value="${esc(z.t)}"><label>Папка</label><select id="zf">${S.f.map(f=>`<option value="${f.id}" ${z.f===f.id?'selected':''}>${esc(f.e)} ${esc(f.n)}</option>`).join('')}<option value="" ${S.f.some(f=>f.id===z.f)?'':'selected'}>Без папки</option></select><label>Арабский текст</label><textarea id="za2" class="ar">${esc(z.a)}</textarea><label>Перевод / заметка</label><textarea id="zr">${esc(z.r)}</textarea><label>Источник, когда читать</label><input id="zs" value="${esc(z.s)}"><label>Сколько раз повторить (необязательно)</label><input id="zn" type="number" min="0" inputmode="numeric" value="${z.rc||''}" placeholder="Например, 7"><div class="acts">${z._n?'':'<button class="dl" id="zx">Удалить</button>'}<button class="cn" id="zc">Отмена</button><button class="ok" id="zk">Сохранить</button></div>`;
  $('#sheet').classList.add('on');$('#zc').onclick=()=>$('#sheet').classList.remove('on');
  if($('#zx'))$('#zx').onclick=()=>{if($('#zx').dataset.s){S.z=S.z.filter(x=>x.id!==id);save();zr();$('#sheet').classList.remove('on')}else{$('#zx').dataset.s=1;$('#zx').textContent='Точно?'}};
- $('#zk').onclick=()=>{const t=$('#zt').value.trim();if(!t){$('#zt').focus();return}Object.assign(z,{t,f:$('#zf').value,a:$('#za2').value.trim(),r:$('#zr').value.trim(),s:$('#zs').value.trim()});if(z._n){delete z._n;S.z.push(z)}save();zr();$('#sheet').classList.remove('on')}}
+ $('#zk').onclick=()=>{const t=$('#zt').value.trim();if(!t){$('#zt').focus();return}Object.assign(z,{t,f:$('#zf').value,a:$('#za2').value.trim(),r:$('#zr').value.trim(),s:$('#zs').value.trim(),rc:Math.max(0,Math.floor(+$('#zn').value||0))});if(z._n){delete z._n;S.z.push(z)}save();zr();$('#sheet').classList.remove('on')}}
 
 /* Статистика */
 let sm='w',so=0;
@@ -464,6 +469,9 @@ function maybeFest(){const H=hj(hbase());let t=null;if(H){const ev=EV.find(e=>e.
  if(t&&S.cel!==today()){S.cel=today();save();fest(t)}else wsum()}
 
 /* Резервная копия */
+async function saveBlob(name,blob){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:name,data:blob});return true}}catch(e){}
+ try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==='AbortError')return true}
+ try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
 $('#bk').onclick=()=>{
  $('#sh').innerHTML=`<h3>Резервная копия</h3><div class="tip" style="margin:0 0 8px">${S.bk?'Последняя копия: '+fd(S.bk):'Копий ещё не было.'}<br>Файл сохраняйте в «Файлы» или iCloud.</div>
  <button class="add" id="bs" style="border-style:solid">⬇️ Сохранить в файл</button>
@@ -474,8 +482,7 @@ $('#bk').onclick=()=>{
  <div class="acts"><button class="cn" id="bx">Закрыть</button><button class="ok" id="br">Восстановить</button></div>`;
  $('#sheet').classList.add('on');const msg=t=>$('#bm').textContent=t;
  $('#bx').onclick=()=>$('#sheet').classList.remove('on');
- $('#bs').onclick=async()=>{try{const d=window.claude&&await claude.use('downloads');if(!d)return msg('Сохранение файла здесь недоступно — используйте «Скопировать текстом».');
-  S.bk=today();save();await d.save({filename:'nur-backup-'+today()+'.json',data:JSON.stringify(S)});msg('Копия сохранена ✓');hx()}catch(e){msg('Файл не сохранён')}};
+ $('#bs').onclick=async()=>{S.bk=today();save();const ok=await saveBlob('nizam-backup-'+today()+'.json',new Blob([JSON.stringify(S)],{type:'application/json'}));msg(ok?'Готово ✓ Если открылось меню, выберите «Сохранить в Файлы».':'Не удалось сохранить файл — используйте «Скопировать текстом».');hx()};
  $('#bc').onclick=async()=>{S.bk=today();save();try{await navigator.clipboard.writeText(JSON.stringify(S));msg('Скопировано. Вставьте в Заметки или отправьте себе.')}catch(e){$('#bt').value=JSON.stringify(S);$('#bt').select();msg('Выделите текст и скопируйте вручную.')}hx()};
  $('#bf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#bt').value=r.result;msg('Файл прочитан. Нажмите «Восстановить».')};r.readAsText(f)};
  let ok=false;
@@ -690,7 +697,7 @@ function shsheet(k){const o=shItem(k);if(!o)return;
  $('#s1').onclick=async()=>{try{if(navigator.share){await navigator.share({text:shTxt(o)});return}}catch(e){if(e&&e.name==='AbortError')return}copy()};
  $('#s2').onclick=async()=>{m('Готовлю картинку…');try{const b=await mkImg(o),f=new File([b],'nur-'+today()+'.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});m('');return}catch(e){if(e&&e.name==='AbortError'){m('');return}}}
-  const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:f.name,data:b});m('Картинка сохранена ✓')}else m('Картинки здесь недоступны — отправьте текстом.')}catch(e){m('Не удалось создать картинку')}}}
+  if(await saveBlob(f.name,b))m('Картинка готова ✓');else m('Не удалось сохранить картинку — отправьте текстом.')}catch(e){m('Не удалось создать картинку')}}}
 $('#car').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(b)shsheet(b.dataset.sh)});
 
 applyTheme();
